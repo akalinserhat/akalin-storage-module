@@ -1971,8 +1971,100 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
     </div>
   ) : null;
 
+  const selectedFilesSection = selectedFiles.length > 0 ? (
+    <div className="surface-card p-16 rounded-12 border border-glass flex flex-col gap-12">
+      <div className="flex items-center justify-between border-b border-glass pb-12">
+        <div className="flex items-center gap-8">
+          <FileCheck size={18} className="text-success" />
+          <h4 className="m-0 text-14 font-bold text-primary">
+            {t('FileImport_selectedFilesHeader', 'Seçilen Dosyalar')} ({selectedFiles.length})
+          </h4>
+        </div>
+        <BaseButton
+          type="button"
+          variant="ghost"
+          className="btn-sm text-danger flex items-center gap-6 text-12"
+          onClick={clearAllSelectedFiles}
+          icon={<Trash2 size={14} />}
+          text={t('FileImport_clearAllBtn', 'Tümünü Temizle')}
+        />
+      </div>
+
+      <div className="flex flex-col gap-8">
+        {selectedFiles.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-center justify-between p-10 rounded-10 bg-surface-variant border border-glass gap-12"
+          >
+            <div className="flex items-center gap-12 min-w-0">
+              <div className="w-36 h-36 rounded-8 bg-surface text-primary flex items-center justify-center border border-glass flex-shrink-0">
+                {renderFileTypeIcon(item.name, 18)}
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-semibold text-13 text-primary truncate" title={item.name}>
+                  {item.name}
+                </span>
+                <span className="text-11 text-secondary">
+                  {formatFileBytes(item.size)} •{' '}
+                  {item.source === 'cloud'
+                    ? t('ExcelImport_sourceCloud', 'Bulut Dosyası')
+                    : effectiveSendToCloud && isBulutActive
+                      ? `${t('ExcelImport_sourceLocal', 'Yerel Dosya')} • ${t('FileImport_willUploadToCloud', 'Buluta Yüklenecek')}`
+                      : t('ExcelImport_sourceLocal', 'Yerel Dosya')}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-8 flex-shrink-0">
+              {['xlsx', 'xls', 'csv', 'ods', 'pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(
+                item.extension
+              ) && (
+                <BaseButton
+                  type="button"
+                  variant="ghost"
+                  className="btn-sm text-12 flex items-center gap-4"
+                  onClick={() => handlePreviewFileInNewTab(item)}
+                  icon={<ExternalLink size={14} />}
+                  text={t('Onizle', 'Önizle')}
+                  title={t('ExcelImport_openInNewTab', 'Yeni Sekmede Aç')}
+                />
+              )}
+              {item.cloudFile?.id && (
+                <BaseButton
+                  type="button"
+                  variant="ghost"
+                  className="btn-sm text-12 flex items-center gap-4 text-purple-600 dark:text-purple-400"
+                  onClick={() =>
+                    setTrackerModalFile({
+                      id: item.cloudFile!.id,
+                      name: item.name,
+                      size: item.size,
+                      provider: item.cloudFile?.provider || 'google',
+                    })
+                  }
+                  icon={<Bot size={14} />}
+                  text={t('FileImport_btnViewRagStatus', 'Ajan & RAG Süreci')}
+                  title={t('FileImport_btnViewRagStatusTitle', 'Bulut ve Yapay Zeka (RAG) indeksleme sürecini görüntüle')}
+                />
+              )}
+              <BaseButton
+                type="button"
+                variant="ghost"
+                className="btn-icon-xs text-danger"
+                onClick={() => removeSelectedFile(item.id)}
+                icon={<Trash2 size={15} />}
+                title={t('Sil', 'Sil')}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : null;
+
   const localTabContent = (
-    <div className="excel-upload-section flex flex-col gap-16 pt-16">
+    <div className="flex flex-col gap-20">
+      <div className="excel-upload-section flex flex-col gap-16 pt-16">
       {filterToolbarSection}
 
       {uploadToCloudOptionSection}
@@ -2023,36 +2115,41 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
           </span>
         </div>
       )}
+      </div>
+      {selectedFilesSection}
     </div>
   );
 
   const cloudTabContent = (
-    <div className="excel-upload-section flex flex-col gap-16 pt-16">
-      {filterToolbarSection}
+    <div className="flex flex-col gap-20">
+      <div className="excel-upload-section flex flex-col gap-16 pt-16">
+        {filterToolbarSection}
 
-      <div className="min-h-420 h-480 flex flex-col border border-glass rounded-12 p-8 overflow-hidden bg-surface">
-        <FilesOnClouds
-          ref={filesOnCloudsRef}
-          isOpen={true}
-          isModal={false}
-          showFolderTree={cloudShowFolders}
-          onToggleFolderTree={setCloudShowFolders}
-          onSelectedFolderChange={setSelectedCloudFolder}
-          showFolderToggleBar={false}
-          isAttachedOnly={false}
-          isSelectMode={true}
-          selectionMode={effectiveSelectionMode}
-          selectedFileIds={selectedCloudFileIds}
-          allowedExtensions={effectiveAllowedExtensions}
-          hideToolbarActions={true}
-          documentId={effectiveDocumentId}
-          documentGuid={effectiveDocumentGuid}
-          documentType={effectiveDocumentType}
-          documentNo={effectiveDocumentNo}
-          onSelectFile={handleCloudFileSelect}
-          onToggleSelectFile={handleCloudFileSelect}
-        />
+        <div className="min-h-420 h-480 flex flex-col border border-glass rounded-12 p-8 overflow-hidden bg-surface">
+          <FilesOnClouds
+            ref={filesOnCloudsRef}
+            isOpen={true}
+            isModal={false}
+            showFolderTree={cloudShowFolders}
+            onToggleFolderTree={setCloudShowFolders}
+            onSelectedFolderChange={setSelectedCloudFolder}
+            showFolderToggleBar={false}
+            isAttachedOnly={false}
+            isSelectMode={true}
+            selectionMode={effectiveSelectionMode}
+            selectedFileIds={selectedCloudFileIds}
+            allowedExtensions={effectiveAllowedExtensions}
+            hideToolbarActions={true}
+            documentId={effectiveDocumentId}
+            documentGuid={effectiveDocumentGuid}
+            documentType={effectiveDocumentType}
+            documentNo={effectiveDocumentNo}
+            onSelectFile={handleCloudFileSelect}
+            onToggleSelectFile={handleCloudFileSelect}
+          />
+        </div>
       </div>
+      {selectedFilesSection}
     </div>
   );
 
@@ -2328,114 +2425,20 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
       externalSettingsComponent={externalSettingsComponent}
       className="excel-import-card-page"
     >
-      <div className="excel-import-content flex flex-col gap-20">
-        {/* Gizli yerel dosya input'u (her zaman DOM'da hazır) */}
-        <input
-          type="file"
-          ref={localFileInputRef}
-          accept={acceptAttribute}
-          multiple={effectiveSelectionMode === 'multiple'}
-          className="hidden"
-          onChange={(e) => {
-            if (e.target.files && e.target.files.length > 0) {
-              handleLocalFilesSelect(e.target.files);
-              e.target.value = '';
-            }
-          }}
-        />
-
-        {/* Seçilen Dosyalar Özeti Listesi (Hem Yerel hem Bulut Sekmesinde Ortak Gösterim) */}
-        {selectedFiles.length > 0 && fileSourceTab !== 'mapping' && (
-          <div className="surface-card p-16 rounded-12 border border-glass flex flex-col gap-12 mt-16">
-            <div className="flex items-center justify-between border-b border-glass pb-12">
-              <div className="flex items-center gap-8">
-                <FileCheck size={18} className="text-success" />
-                <h4 className="m-0 text-14 font-bold text-primary">
-                  {t('FileImport_selectedFilesHeader', 'Seçilen Dosyalar')} ({selectedFiles.length})
-                </h4>
-              </div>
-              <BaseButton
-                type="button"
-                variant="ghost"
-                className="btn-sm text-danger flex items-center gap-6 text-12"
-                onClick={clearAllSelectedFiles}
-                icon={<Trash2 size={14} />}
-                text={t('FileImport_clearAllBtn', 'Tümünü Temizle')}
-              />
-            </div>
-
-            <div className="flex flex-col gap-8">
-              {selectedFiles.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between p-10 rounded-10 bg-surface-variant border border-glass gap-12"
-                >
-                  <div className="flex items-center gap-12 min-w-0">
-                    <div className="w-36 h-36 rounded-8 bg-surface text-primary flex items-center justify-center border border-glass flex-shrink-0">
-                      {renderFileTypeIcon(item.name, 18)}
-                    </div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="font-semibold text-13 text-primary truncate" title={item.name}>
-                        {item.name}
-                      </span>
-                      <span className="text-11 text-secondary">
-                        {formatFileBytes(item.size)} •{' '}
-                        {item.source === 'cloud'
-                          ? t('ExcelImport_sourceCloud', 'Bulut Dosyası')
-                          : effectiveSendToCloud && isBulutActive
-                            ? `${t('ExcelImport_sourceLocal', 'Yerel Dosya')} • ${t('FileImport_willUploadToCloud', 'Buluta Yüklenecek')}`
-                            : t('ExcelImport_sourceLocal', 'Yerel Dosya')}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-8 flex-shrink-0">
-                    {['xlsx', 'xls', 'csv', 'ods', 'pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(
-                      item.extension
-                    ) && (
-                      <BaseButton
-                        type="button"
-                        variant="ghost"
-                        className="btn-sm text-12 flex items-center gap-4"
-                        onClick={() => handlePreviewFileInNewTab(item)}
-                        icon={<ExternalLink size={14} />}
-                        text={t('Onizle', 'Önizle')}
-                        title={t('ExcelImport_openInNewTab', 'Yeni Sekmede Aç')}
-                      />
-                    )}
-                    {item.cloudFile?.id && (
-                      <BaseButton
-                        type="button"
-                        variant="ghost"
-                        className="btn-sm text-12 flex items-center gap-4 text-purple-600 dark:text-purple-400"
-                        onClick={() =>
-                          setTrackerModalFile({
-                            id: item.cloudFile!.id,
-                            name: item.name,
-                            size: item.size,
-                            provider: item.cloudFile?.provider || 'google',
-                          })
-                        }
-                        icon={<Bot size={14} />}
-                        text={t('FileImport_btnViewRagStatus', 'Ajan & RAG Süreci')}
-                        title={t('FileImport_btnViewRagStatusTitle', 'Bulut ve Yapay Zeka (RAG) indeksleme sürecini görüntüle')}
-                      />
-                    )}
-                    <BaseButton
-                      type="button"
-                      variant="ghost"
-                      className="btn-icon-xs text-danger"
-                      onClick={() => removeSelectedFile(item.id)}
-                      icon={<Trash2 size={15} />}
-                      title={t('Sil', 'Sil')}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      {/* Gizli yerel dosya input'u (her zaman DOM'da hazır) */}
+      <input
+        type="file"
+        ref={localFileInputRef}
+        accept={acceptAttribute}
+        multiple={effectiveSelectionMode === 'multiple'}
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            handleLocalFilesSelect(e.target.files);
+            e.target.value = '';
+          }
+        }}
+      />
     </BaseCardPage>
     {trackerModalFile && (
       <CloudRagProcessTrackerModal
