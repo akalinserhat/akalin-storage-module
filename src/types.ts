@@ -3,6 +3,8 @@
  * Yerel & Bulut Dosya Al / Kaydet / Yönet Modülü Veri Transfer Nesneleri (DTO) ve Servis Arayüzleri
  */
 
+import type { IMenuItemDefinition } from '@akalin/module_core';
+
 export type StorageProviderType = 'google' | 'onedrive' | 'dropbox' | string;
 
 export interface StorageIntegrationDTO {
@@ -253,6 +255,7 @@ export interface CreateStorageModuleOptions {
   onNotify?: (type: 'success' | 'error' | 'info' | 'warning', message: string) => void;
   showAlert?: ShowAlertFn;
   isAdmin?: boolean;
+  menuItems?: IMenuItemDefinition[];
 }
 
 export type CreateFileManagerModuleOptions = CreateStorageModuleOptions;

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { Cloud, HardDrive, Settings, FolderUp, Download } from 'lucide-react';
+import { Cloud } from 'lucide-react';
 import type { IModuleDefinition } from '@akalin/module_core';
 import { registerCloudFilesComponent, registerUploadToCloudComponent } from '@akalin/ui';
 import { CreateStorageModuleOptions } from './types';
@@ -184,39 +184,7 @@ export function createStorageModule(options?: CreateStorageModuleOptions): IModu
         title: 'Bulut Depolama Kartı',
       },
     ],
-    menuItems: [
-      {
-        id: 'bulut-depolama-group',
-        label: 'Dosya & Bulut Yönetimi',
-        icon: React.createElement(Cloud, { size: 18 }),
-        children: [
-          {
-            id: 'bulut-dosyalari-menu',
-            label: 'Bulut Dosyaları',
-            path: '/araclar/bulut-dosyalari',
-            icon: React.createElement(HardDrive, { size: 16 }),
-          },
-          {
-            id: 'dosya-al-menu',
-            label: 'Dosya Al (Import)',
-            path: '/araclar/dosya-al',
-            icon: React.createElement(FolderUp, { size: 16 }),
-          },
-          {
-            id: 'dosya-kaydet-menu',
-            label: 'Dosya Kaydet (Export)',
-            path: '/araclar/dosya-kaydet',
-            icon: React.createElement(Download, { size: 16 }),
-          },
-          {
-            id: 'bulut-ayarlari-menu',
-            label: 'Entegrasyon Ayarları',
-            path: '/ayarlar/bulut-depolama',
-            icon: React.createElement(Settings, { size: 16 }),
-          },
-        ],
-      },
-    ],
+    menuItems: options?.menuItems ?? [],
     settingsModules: [
       {
         id: settingsModuleId,
