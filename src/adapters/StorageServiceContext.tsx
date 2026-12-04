@@ -452,13 +452,47 @@ export function createRestStorageAdapter(options?: {
     ): Promise<{ dosya: CloudFileItem; mesaj?: string; zatenBuluttaVarMi?: boolean }> {
       const formData = new FormData();
       formData.append('dosya', data.dosya);
-      formData.append('provider', data.provider);
+      if (data.provider) formData.append('provider', data.provider);
       if (data.klasorId) formData.append('klasorId', String(data.klasorId));
       if (data.belgeTuru) formData.append('belgeTuru', data.belgeTuru);
-      if (data.belgeId) formData.append('belgeId', String(data.belgeId));
+      const numericBelgeId = data.belgeId !== undefined && data.belgeId !== null ? Number(data.belgeId) : NaN;
+      if (Number.isFinite(numericBelgeId) && numericBelgeId > 0) {
+        formData.append('belgeId', String(numericBelgeId));
+      }
       if (data.belgeGuid) formData.append('belgeGuid', data.belgeGuid);
       if (data.belgeNo) formData.append('belgeNo', data.belgeNo);
       if (data.contentHash) formData.append('contentHash', data.contentHash);
+
+      const extractUploadErrorMessage = (responseText: string, status: number): string => {
+        const fallback = `Yükleme hatası (${status})`;
+        const trimmed = (responseText || '').trim();
+        if (!trimmed) return fallback;
+        try {
+          const errJson = JSON.parse(trimmed);
+          if (typeof errJson === 'string' && errJson.trim()) {
+            return errJson.trim();
+          }
+          if (errJson && typeof errJson === 'object') {
+            if (errJson.message || errJson.mesaj) {
+              return String(errJson.message || errJson.mesaj);
+            }
+            if (errJson.errors && typeof errJson.errors === 'object') {
+              const details = Object.values(errJson.errors)
+                .flat()
+                .filter(Boolean)
+                .map(String)
+                .join(' ');
+              if (details) return details;
+            }
+            if (errJson.detail || errJson.title) {
+              return String(errJson.detail || errJson.title);
+            }
+          }
+          return fallback;
+        } catch {
+          return trimmed;
+        }
+      };
 
       const normalizeUploadResponse = (parsed: any) => ({
         ...parsed,
@@ -507,12 +541,7 @@ export function createRestStorageAdapter(options?: {
                 resolve({ dosya: {} as any, mesaj: 'Yüklendi' });
               }
             } else {
-              let msg = `Yükleme hatası (${xhr.status})`;
-              try {
-                const errJson = JSON.parse(xhr.responseText);
-                msg = errJson.message || errJson.mesaj || msg;
-              } catch { }
-              reject(new Error(msg));
+              reject(new Error(extractUploadErrorMessage(xhr.responseText, xhr.status)));
             }
           };
 

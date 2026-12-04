@@ -1253,6 +1253,7 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
       let existingCloudFiles: CloudFileItem[] = [];
       let activeProvider = 'google';
 
+      let precheckNoCloudMsg: string | null = null;
       try {
         const [filesRes, intRes] = await Promise.all([
           adapter.getFiles(),
@@ -1261,24 +1262,26 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
         existingCloudFiles = Array.isArray(filesRes) ? filesRes : [];
         const connectedInt = (intRes || []).find((i) => i.isConnected !== false);
         if (!connectedInt) {
-          const noCloudMsg = t(
+          precheckNoCloudMsg = t(
             'FileImport_noActiveCloudIntegration',
             'Aktif bulut depolama entegrasyonu bulunamadı (Uygulama Entegrasyonları -> Bulut Depolama Ayarları).'
           );
-          if (effectiveRequireUploadToCloud) {
-            throw new Error(noCloudMsg);
-          }
-          toast(noCloudMsg, {
-            icon: <AlertTriangle size={18} className="text-warning shrink-0" />,
-            duration: 4500,
-          });
-          return uploadedCloudFiles;
-        }
-        if (connectedInt?.providerType) {
+        } else if (connectedInt?.providerType) {
           activeProvider = connectedInt.providerType;
         }
       } catch {
         // Ön kontrol listesi alınamazsa backend Upload uç noktası mükerrer kontrolünü devralır
+      }
+
+      if (precheckNoCloudMsg) {
+        if (effectiveRequireUploadToCloud) {
+          throw new Error(precheckNoCloudMsg);
+        }
+        toast(precheckNoCloudMsg, {
+          icon: <AlertTriangle size={18} className="text-warning shrink-0" />,
+          duration: 4500,
+        });
+        return uploadedCloudFiles;
       }
 
       const reusedFileNames: string[] = [];
