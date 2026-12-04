@@ -1721,6 +1721,36 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
     };
   }, [isBulutActive, effectiveSendToCloud, effectiveRequireUploadToCloud, allCloudFiles, t]);
 
+  const fileTypeFilterAction = useMemo<ActionMenuItem | null>(() => {
+    if (!effectiveAllowFilterChange || isExcelMappingMode) return null;
+    return {
+      label: t('FileImport_fileTypeFilterLabel', 'Dosya Tipi Filtresi'),
+      icon: <Filter size={16} />,
+      dividerAbove: true,
+      custom: (
+        <div
+          className="flex flex-col gap-6 px-8 py-6 min-w-260"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center gap-6 text-12 font-semibold text-secondary">
+            <Filter size={13} />
+            <span>{t('FileImport_fileTypeFilterLabel', 'Dosya Tipi Filtresi')}</span>
+          </div>
+          <DosyaTipiFiltresiSecici
+            id="fileImportActionMenuFilterSelect"
+            options={groupedFilterOptions}
+            multiple={true}
+            clearable={true}
+            value={activeFilterSelection}
+            onChange={(nextFilters) => {
+              setActiveFilterSelection(nextFilters);
+            }}
+          />
+        </div>
+      ),
+    };
+  }, [effectiveAllowFilterChange, isExcelMappingMode, groupedFilterOptions, activeFilterSelection, t]);
+
   const cardExtraActions = useMemo<ActionMenuItem[]>(() => {
     const actions: ActionMenuItem[] = [];
 
@@ -1795,6 +1825,10 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
       });
     }
 
+    if (fileTypeFilterAction) {
+      actions.push(fileTypeFilterAction);
+    }
+
     return actions;
   }, [
     fileSourceTab,
@@ -1807,6 +1841,7 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
     isBulutActive,
     hasLocalFiles,
     sendToCloudAction,
+    fileTypeFilterAction,
     t,
   ]);
 
@@ -1854,86 +1889,45 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
   // Dosya seçimi ekranını mı yoksa Excel eşleştirme ekranını mı göstereceğiz?
   const showExcelMappingView = isExcelMappingMode && selectedFiles.length > 0 && sheets.length > 0;
 
-  const filterToolbarSection = (
-    <div className="flex items-center justify-between gap-12 pb-16 border-b border-glass flex-wrap">
-      <div className="flex items-center gap-12">
-        <div className="icon-box-md rounded-10 bg-primary-light text-primary flex items-center justify-center">
-          {fileSourceTab === 'cloud' ? <Cloud size={20} /> : <FolderUp size={20} />}
+  const filterToolbarSection = fileSourceTab === 'cloud' ? (
+    <div className="flex items-center justify-end gap-10 pb-12 border-b border-glass flex-wrap">
+      <div className="flex items-center gap-8 flex-wrap">
+        <div
+          className="flex items-center gap-6 px-10 py-6 rounded-8 bg-surface-variant border border-glass text-12 text-secondary cursor-pointer"
+          onClick={() => setCloudShowFolders((prev) => !prev)}
+          title={t('FilesOnClouds_activeFolderTooltip', 'Seçili bulut klasörü (Değiştirmek için tıklayın)')}
+        >
+          <FolderTree size={14} className="text-primary shrink-0" />
+          <span>{t('FilesOnClouds_activeFolderLabel', 'Klasör')}:</span>
+          <strong className="text-primary font-semibold">
+            {selectedCloudFolder
+              ? t(selectedCloudFolder.klasorAdi, selectedCloudFolder.klasorAdi)
+              : effectiveDocumentType
+                ? t(effectiveDocumentType, effectiveDocumentType)
+                : t('FilesOnClouds_rootDirectory', 'Kök Dizin')}
+          </strong>
         </div>
-        <div className="flex flex-col">
-          <h3 className="m-0 text-16 font-bold text-primary">
-            {fileSourceTab === 'cloud'
-              ? t('FileImport_chooseFromCloudTitle', 'Bulut Depolamanızdan Dosya Seçin')
-              : effectiveSelectionMode === 'multiple'
-                ? t('FileImport_chooseMultipleFilesTitle', 'İçeri Aktarılacak Dosyaları Belirleyin')
-                : t('FileImport_chooseSingleFileTitle', 'İçeri Aktarılacak Dosyayı Belirleyin')}
-          </h3>
-          <span className="text-12 text-secondary mt-2">
-            {t('FileImport_allowedFormatsLabel', 'İzin verilen formatlar')}: {filterBadgeLabel} •{' '}
-            {effectiveSelectionMode === 'multiple'
-              ? t('FileImport_modeMultipleBadge', 'Çoklu Seçim Aktif')
-              : t('FileImport_modeSingleBadge', 'Tekli Seçim')}
-          </span>
-        </div>
-      </div>
 
-      <div className="flex items-center gap-10 flex-wrap">
-        {fileSourceTab === 'cloud' && (
-          <div className="flex items-center gap-8 flex-wrap">
-            <div
-              className="flex items-center gap-6 px-10 py-6 rounded-8 bg-surface-variant border border-glass text-12 text-secondary cursor-pointer"
-              onClick={() => setCloudShowFolders((prev) => !prev)}
-              title={t('FilesOnClouds_activeFolderTooltip', 'Seçili bulut klasörü (Değiştirmek için tıklayın)')}
-            >
-              <FolderTree size={14} className="text-primary shrink-0" />
-              <span>{t('FilesOnClouds_activeFolderLabel', 'Klasör')}:</span>
-              <strong className="text-primary font-semibold">
-                {selectedCloudFolder
-                  ? t(selectedCloudFolder.klasorAdi, selectedCloudFolder.klasorAdi)
-                  : effectiveDocumentType
-                    ? t(effectiveDocumentType, effectiveDocumentType)
-                    : t('FilesOnClouds_rootDirectory', 'Kök Dizin')}
-              </strong>
-            </div>
-
-            <BaseButton
-              type="button"
-              variant="outline-secondary"
-              className="btn-sm flex items-center gap-6"
-              onClick={() => setCloudShowFolders((prev) => !prev)}
-              icon={cloudShowFolders ? <FolderClosed size={15} /> : <FolderTree size={15} />}
-              text={
-                cloudShowFolders
-                  ? t('Klasorleri_Gizle', 'Klasörleri Gizle')
-                  : t('Klasorleri_Goster', 'Klasörleri Göster')
-              }
-              title={
-                cloudShowFolders
-                  ? t('Klasorleri_Gizle', 'Klasörleri Gizle')
-                  : t('Klasorleri_Goster', 'Klasörleri Göster')
-              }
-            />
-          </div>
-        )}
-
-        {effectiveAllowFilterChange && !isExcelMappingMode && (
-          <div className="flex items-center gap-8 min-w-260">
-            <Filter size={15} className="text-secondary shrink-0" />
-            <DosyaTipiFiltresiSecici
-              id="fileImportToolbarFilterSelect"
-              options={groupedFilterOptions}
-              multiple={true}
-              clearable={true}
-              value={activeFilterSelection}
-              onChange={(nextFilters) => {
-                setActiveFilterSelection(nextFilters);
-              }}
-            />
-          </div>
-        )}
+        <BaseButton
+          type="button"
+          variant="outline-secondary"
+          className="btn-sm flex items-center gap-6"
+          onClick={() => setCloudShowFolders((prev) => !prev)}
+          icon={cloudShowFolders ? <FolderClosed size={15} /> : <FolderTree size={15} />}
+          text={
+            cloudShowFolders
+              ? t('Klasorleri_Gizle', 'Klasörleri Gizle')
+              : t('Klasorleri_Goster', 'Klasörleri Göster')
+          }
+          title={
+            cloudShowFolders
+              ? t('Klasorleri_Gizle', 'Klasörleri Gizle')
+              : t('Klasorleri_Goster', 'Klasörleri Göster')
+          }
+        />
       </div>
     </div>
-  );
+  ) : null;
 
   const selectedFilesSection = selectedFiles.length > 0 ? (
     <div className="surface-card p-16 rounded-12 border border-glass flex flex-col gap-12">
@@ -2029,7 +2023,6 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
   const localTabContent = (
     <div className="flex flex-col gap-20 flex-1 h-full min-h-0">
       <div className="excel-upload-section flex flex-col gap-16 pt-16 flex-1 min-h-0">
-      {filterToolbarSection}
 
       <div
         className={`ai-file-dropzone flex-1 min-h-220 cursor-pointer ${isDragging ? 'active' : ''}`}
