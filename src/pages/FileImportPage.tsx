@@ -2027,12 +2027,12 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
   ) : null;
 
   const localTabContent = (
-    <div className="flex flex-col gap-20">
-      <div className="excel-upload-section flex flex-col gap-16 pt-16">
+    <div className="flex flex-col gap-20 flex-1 h-full min-h-0">
+      <div className="excel-upload-section flex flex-col gap-16 pt-16 flex-1 min-h-0">
       {filterToolbarSection}
 
       <div
-        className={`ai-file-dropzone cursor-pointer ${isDragging ? 'active' : ''}`}
+        className={`ai-file-dropzone flex-1 min-h-220 cursor-pointer ${isDragging ? 'active' : ''}`}
         onClick={() => localFileInputRef.current?.click()}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
