@@ -1930,7 +1930,7 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
   ) : null;
 
   const selectedFilesSection = selectedFiles.length > 0 ? (
-    <div className="surface-card p-16 rounded-12 border border-glass flex flex-col gap-12">
+    <div className="excel-upload-section flex flex-col gap-12 pt-16 flex-1 min-h-0 w-full">
       <div className="flex items-center justify-between border-b border-glass pb-12">
         <div className="flex items-center gap-8">
           <FileCheck size={18} className="text-success" />
@@ -2021,7 +2021,7 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
   ) : null;
 
   const localTabContent = (
-    <div className="flex flex-col gap-20 flex-1 h-full min-h-0">
+    <div className="flex flex-col gap-20 flex-1 h-full min-h-0 w-full">
       {selectedFiles.length === 0 ? (
         <div className="excel-upload-section flex flex-col gap-16 pt-16 flex-1 min-h-0">
           <div
