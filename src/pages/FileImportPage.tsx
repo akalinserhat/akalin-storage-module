@@ -1260,6 +1260,20 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
         ]);
         existingCloudFiles = Array.isArray(filesRes) ? filesRes : [];
         const connectedInt = (intRes || []).find((i) => i.isConnected !== false);
+        if (!connectedInt) {
+          const noCloudMsg = t(
+            'FileImport_noActiveCloudIntegration',
+            'Aktif bulut depolama entegrasyonu bulunamadı (Uygulama Entegrasyonları -> Bulut Depolama Ayarları).'
+          );
+          if (effectiveRequireUploadToCloud) {
+            throw new Error(noCloudMsg);
+          }
+          toast(noCloudMsg, {
+            icon: <AlertTriangle size={18} className="text-warning shrink-0" />,
+            duration: 4500,
+          });
+          return uploadedCloudFiles;
+        }
         if (connectedInt?.providerType) {
           activeProvider = connectedInt.providerType;
         }
