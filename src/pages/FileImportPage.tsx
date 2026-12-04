@@ -1935,42 +1935,6 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
     </div>
   );
 
-  const uploadToCloudOptionSection = isBulutActive ? (
-    <div className="flex items-center justify-between p-14 rounded-10 bg-surface-variant border border-glass gap-12 flex-wrap">
-      <div className="flex items-center gap-10">
-        <div className="icon-box-sm rounded-8 bg-primary-light text-primary flex items-center justify-center shrink-0">
-          <Cloud size={16} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className="font-semibold text-13 text-primary">
-            {t('FileImport_uploadToCloudLabel', 'Buluta Yükle')}
-          </span>
-          <span className="text-12 text-secondary">
-            {effectiveRequireUploadToCloud
-              ? t(
-                  'FileImport_uploadToCloudRequiredDesc',
-                  'Bu işlemde seçilen yerel dosyaların bulut depolamaya yüklenmesi zorunludur.'
-                )
-              : t(
-                  'FileImport_uploadToCloudDesc',
-                  'Bilgisayarınızdan seçtiğiniz dosyalar içeri aktarılırken aynı zamanda bulut depolamaya da yüklenir.'
-                )}
-          </span>
-        </div>
-      </div>
-      <BaseSwitch
-        id="fileImportUploadToCloudSwitch"
-        checked={effectiveSendToCloud}
-        disabled={!isBulutActive || effectiveRequireUploadToCloud}
-        onChange={(e: any) => {
-          if (effectiveRequireUploadToCloud) return;
-          const nextChecked = typeof e === 'boolean' ? e : Boolean(e?.target?.checked);
-          setSendToCloud(nextChecked);
-        }}
-      />
-    </div>
-  ) : null;
-
   const selectedFilesSection = selectedFiles.length > 0 ? (
     <div className="surface-card p-16 rounded-12 border border-glass flex flex-col gap-12">
       <div className="flex items-center justify-between border-b border-glass pb-12">
@@ -2066,8 +2030,6 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
     <div className="flex flex-col gap-20">
       <div className="excel-upload-section flex flex-col gap-16 pt-16">
       {filterToolbarSection}
-
-      {uploadToCloudOptionSection}
 
       <div
         className={`ai-file-dropzone cursor-pointer ${isDragging ? 'active' : ''}`}
@@ -2200,10 +2162,6 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
           </div>
         )}
       </div>
-
-      {hasLocalFiles && uploadToCloudOptionSection && (
-        <div className="mt-16">{uploadToCloudOptionSection}</div>
-      )}
 
       {/* Sheet Tabs */}
       {sheets.length > 1 && (
