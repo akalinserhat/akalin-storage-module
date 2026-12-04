@@ -2117,52 +2117,6 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
 
   const excelMappingTabContent = (
     <div className="excel-mapping-card pt-16">
-      <div className="flex items-center justify-between pb-16 border-b border-glass flex-wrap gap-12">
-        <div className="flex items-center gap-12">
-          <div className="icon-box-md rounded-10 bg-primary-light text-primary flex items-center justify-center">
-            <Layers size={20} />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-8">
-              <h3 className="m-0 text-16 font-bold text-primary">
-                {t('ExcelImport_sheetsAndMappingTitle', 'Sayfa ve Sütun Eşleştirme')}
-              </h3>
-              <span className="badge badge-primary text-11 font-medium">
-                {sheets.length} {t('Sayfa', 'Sayfa')}
-              </span>
-            </div>
-            <span className="text-12 text-secondary mt-2">
-              {t(
-                'ExcelImport_sheetsAndMappingDesc',
-                'İçe aktarmak istediğiniz sayfaları seçin ve sütun eşleştirmelerini tanımlayın.'
-              )}
-            </span>
-          </div>
-        </div>
-
-        {activeSheetData && (
-          <div className="flex items-center gap-12">
-            <BaseButton
-              type="button"
-              variant="primary-outline"
-              className="btn-sm flex items-center gap-6"
-              onClick={handleAiAutoMatch}
-              disabled={isAiMatching}
-              icon={<Sparkles size={14} className={isAiMatching ? 'animate-spin text-accent' : 'text-accent'} />}
-              text={
-                isAiMatching
-                  ? t('ExcelImport_aiMatching', 'Eşleştiriliyor...')
-                  : t('ExcelImport_aiAutoMatch', 'Yapay Zeka ile Otomatik Eşleştir')
-              }
-              title={t('ExcelImport_aiAutoMatch', 'Yapay Zeka ile Otomatik Eşleştir')}
-            />
-            <span className="badge badge-neutral text-12 font-medium">
-              {activeSheetData.data.length} {t('satır', 'satır')}
-            </span>
-          </div>
-        )}
-      </div>
-
       {/* Sheet Tabs */}
       {sheets.length > 1 && (
         <div className="excel-sheet-tabs-wrapper">
