@@ -2022,56 +2022,58 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
 
   const localTabContent = (
     <div className="flex flex-col gap-20 flex-1 h-full min-h-0">
-      <div className="excel-upload-section flex flex-col gap-16 pt-16 flex-1 min-h-0">
+      {selectedFiles.length === 0 ? (
+        <div className="excel-upload-section flex flex-col gap-16 pt-16 flex-1 min-h-0">
+          <div
+            className={`ai-file-dropzone flex-1 min-h-220 cursor-pointer ${isDragging ? 'active' : ''}`}
+            onClick={() => localFileInputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            <div className="ai-file-dropzone-icon">
+              {activeFilterSelection.length === 1 && activeFilterSelection[0] === 'excel' ? (
+                <FileSpreadsheet size={32} />
+              ) : (
+                <Files size={32} />
+              )}
+            </div>
+            <span className="font-semibold text-15 text-primary mb-4">
+              {effectiveSelectionMode === 'multiple'
+                ? t('FileImport_dropzoneMultipleTitle', 'Dosyaları Seçin veya Buraya Sürükleyip Bırakın')
+                : t('FileImport_dropzoneSingleTitle', 'Dosya Seçin veya Buraya Sürükleyip Bırakın')}
+            </span>
+            <span className="text-12 text-secondary mb-16">
+              {t('FileImport_allowedFormatsLabel', 'İzin verilen formatlar')}: {filterBadgeLabel}
+            </span>
+            <BaseButton
+              type="button"
+              variant="primary"
+              className="btn-sm flex items-center gap-6 pointer-events-none"
+              icon={<FolderUp size={15} />}
+              text={
+                effectiveSelectionMode === 'multiple'
+                  ? t('FileImport_chooseFilesBtn', 'Dosyaları Seç')
+                  : t('ExcelImport_chooseFileBtn', 'Dosya Seç')
+              }
+            />
+          </div>
 
-      <div
-        className={`ai-file-dropzone flex-1 min-h-220 cursor-pointer ${isDragging ? 'active' : ''}`}
-        onClick={() => localFileInputRef.current?.click()}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <div className="ai-file-dropzone-icon">
-          {activeFilterSelection.length === 1 && activeFilterSelection[0] === 'excel' ? (
-            <FileSpreadsheet size={32} />
-          ) : (
-            <Files size={32} />
+          {isExcelMappingMode && (
+            <div className="flex flex-row items-center gap-8 p-12 rounded-8 bg-tertiary border border-glass text-13 text-secondary">
+              <AlertCircle size={16} className="shrink-0 text-primary" />
+              <span>
+                {t(
+                  'ExcelImport_headerNotice',
+                  'Excel tablonuzun ilk satırının sütun başlıklarını içerdiğinden emin olun.'
+                )}
+              </span>
+            </div>
           )}
         </div>
-        <span className="font-semibold text-15 text-primary mb-4">
-          {effectiveSelectionMode === 'multiple'
-            ? t('FileImport_dropzoneMultipleTitle', 'Dosyaları Seçin veya Buraya Sürükleyip Bırakın')
-            : t('FileImport_dropzoneSingleTitle', 'Dosya Seçin veya Buraya Sürükleyip Bırakın')}
-        </span>
-        <span className="text-12 text-secondary mb-16">
-          {t('FileImport_allowedFormatsLabel', 'İzin verilen formatlar')}: {filterBadgeLabel}
-        </span>
-        <BaseButton
-          type="button"
-          variant="primary"
-          className="btn-sm flex items-center gap-6 pointer-events-none"
-          icon={<FolderUp size={15} />}
-          text={
-            effectiveSelectionMode === 'multiple'
-              ? t('FileImport_chooseFilesBtn', 'Dosyaları Seç')
-              : t('ExcelImport_chooseFileBtn', 'Dosya Seç')
-          }
-        />
-      </div>
-
-      {isExcelMappingMode && (
-        <div className="flex flex-row items-center gap-8 p-12 rounded-8 bg-tertiary border border-glass text-13 text-secondary">
-          <AlertCircle size={16} className="shrink-0 text-primary" />
-          <span>
-            {t(
-              'ExcelImport_headerNotice',
-              'Excel tablonuzun ilk satırının sütun başlıklarını içerdiğinden emin olun.'
-            )}
-          </span>
-        </div>
+      ) : (
+        selectedFilesSection
       )}
-      </div>
-      {selectedFilesSection}
     </div>
   );
 
