@@ -669,13 +669,45 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
     defaultSendToCloud,
   ]);
 
+  const [hasActiveCloudIntegration, setHasActiveCloudIntegration] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!isEffectivelyOpen) return;
+    let cancelled = false;
+    adapter
+      .getIntegrations()
+      .then((list) => {
+        if (cancelled) return;
+        const hasConnected = Array.isArray(list) && list.some((i) => i.isConnected !== false);
+        setHasActiveCloudIntegration(hasConnected);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHasActiveCloudIntegration(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isEffectivelyOpen, adapter]);
+
+  const isCloudIntegrationMissing = hasActiveCloudIntegration === false;
+
   const [sendToCloud, setSendToCloud] = useState<boolean>(resolvedDefaultUploadToCloud);
 
   useEffect(() => {
-    setSendToCloud(resolvedDefaultUploadToCloud);
-  }, [resolvedDefaultUploadToCloud]);
+    if (hasActiveCloudIntegration === false) {
+      setSendToCloud(false);
+    } else {
+      setSendToCloud(resolvedDefaultUploadToCloud);
+    }
+  }, [resolvedDefaultUploadToCloud, hasActiveCloudIntegration]);
 
-  const effectiveSendToCloud = effectiveRequireUploadToCloud ? true : sendToCloud;
+  const effectiveSendToCloud = isCloudIntegrationMissing
+    ? false
+    : effectiveRequireUploadToCloud
+      ? true
+      : sendToCloud;
 
   const localFileInputRef = useRef<HTMLInputElement>(null);
   const filesOnCloudsRef = useRef<FilesOnCloudsHandle>(null);
@@ -1199,7 +1231,7 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
   // Seçili yerel dosyaları bulut depolamaya yükleme (ve bulutta zaten varsa mükerrer yüklemeyi önleyip mevcut dosyayı kullanma) yardımcısı
   const uploadLocalFilesToCloudIfEnabled = async (): Promise<CloudFileItem[]> => {
     const uploadedCloudFiles: CloudFileItem[] = [];
-    if (!isBulutActive || !effectiveSendToCloud) return uploadedCloudFiles;
+    if (!isBulutActive || !effectiveSendToCloud || isCloudIntegrationMissing) return uploadedCloudFiles;
     const localItems = selectedFiles.filter((f) => f.source === 'local' && f.localFile);
     if (localItems.length === 0) return uploadedCloudFiles;
 
@@ -1690,15 +1722,18 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
   };
 
   const sendToCloudAction = useMemo<ActionMenuItem>(() => {
-    const isEffectiveChecked = isBulutActive && effectiveSendToCloud && !allCloudFiles;
-    const isSwitchDisabled = !isBulutActive || allCloudFiles || effectiveRequireUploadToCloud;
+    const isEffectiveChecked = isBulutActive && effectiveSendToCloud && !allCloudFiles && !isCloudIntegrationMissing;
+    const isSwitchDisabled =
+      !isBulutActive || allCloudFiles || effectiveRequireUploadToCloud || isCloudIntegrationMissing;
     const tooltipTitle = allCloudFiles
       ? t('ExcelImport_alreadyOnCloud', 'Zaten Bulutta')
-      : !isBulutActive
-        ? t('ExcelImport_moduleDisabled', 'Modül Pasif')
-        : effectiveRequireUploadToCloud
-          ? t('FileImport_uploadToCloudRequiredShort', 'Buluta yükleme zorunludur')
-          : t('FileImport_uploadToCloudLabel', 'Buluta Yükle');
+      : isCloudIntegrationMissing
+        ? t('FileImport_noCloudIntegrationDisabled', 'Aktif bulut entegrasyonu bulunamadı')
+        : !isBulutActive
+          ? t('ExcelImport_moduleDisabled', 'Modül Pasif')
+          : effectiveRequireUploadToCloud
+            ? t('FileImport_uploadToCloudRequiredShort', 'Buluta yükleme zorunludur')
+            : t('FileImport_uploadToCloudLabel', 'Buluta Yükle');
 
     return {
       label: t('FileImport_uploadToCloudLabel', 'Buluta Yükle'),
@@ -1736,7 +1771,7 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
       ),
       dividerAbove: true,
     };
-  }, [isBulutActive, effectiveSendToCloud, effectiveRequireUploadToCloud, allCloudFiles, t]);
+  }, [isBulutActive, effectiveSendToCloud, effectiveRequireUploadToCloud, isCloudIntegrationMissing, allCloudFiles, t]);
 
   const fileTypeFilterAction = useMemo<ActionMenuItem | null>(() => {
     if (!effectiveAllowFilterChange || isExcelMappingMode) return null;
