@@ -2183,26 +2183,27 @@ export const FileImportPage: React.FC<FileImportPageProps> = ({
       {/* Active Sheet Mapping Body */}
       {activeSheetData && (
         <div className="flex flex-col gap-16">
-          <div className="flex items-center justify-between p-16 rounded-12 bg-tertiary border border-glass">
+          <div className="flex items-center justify-between gap-16 p-16 rounded-12 bg-tertiary border border-glass">
             <BaseSwitch
               id={`sheetActiveSwitch_${activeSheetData.name}`}
+              className="flex-1 min-w-0"
               checked={activeSheetData.isActive}
               onChange={(e) => updateSheet(activeSheetData.name, { isActive: e.target.checked })}
               label={
-                <div className="flex items-center gap-8">
-                  <span className="font-semibold text-14 text-primary">
-                    {t('ExcelImport_importThisSheet', 'Bu Sayfayı (Sheet) İçeri Aktar')}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-8">
+                    <span className="font-semibold text-14 text-primary">
+                      {t('ExcelImport_importThisSheet', 'Bu Sayfayı (Sheet) İçeri Aktar')}
+                    </span>
+                    <span className="text-13 text-secondary font-medium">({activeSheetData.name})</span>
+                  </div>
+                  <span className="text-12 text-secondary font-medium">
+                    {activeSheetData.validColumns.length}{' '}
+                    {t('ExcelImport_detectedColumns', 'dolu sütun tespit edildi')}
                   </span>
-                  <span className="text-13 text-secondary font-medium">({activeSheetData.name})</span>
                 </div>
               }
             />
-            <div className="flex items-center gap-8 text-12 text-secondary font-medium">
-              <span className="badge badge-neutral">
-                {activeSheetData.validColumns.length}{' '}
-                {t('ExcelImport_detectedColumns', 'dolu sütun tespit edildi')}
-              </span>
-            </div>
           </div>
 
           {activeSheetData.isActive ? (
